@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Research Methods Quiz</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Arial:wght@400;700&display=swap');
+
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #fcf8e3;
+            /* Light beige background */
+            margin: 0;
+            padding: 10px;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            box-sizing: border-box;
+        }
+
+        /* Top Header */
+        .top-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 5px;
+            font-size: 0.9rem;
+            color: #4da64d;
+            /* Green text */
+            font-weight: bold;
+            padding-right: 40px;
+        }
+
+        .progress-bar-container {
+            flex-grow: 1;
+            height: 20px;
+            background-color: #fff;
+            border: 1px solid #aaa;
+            margin-left: 10px;
+            position: relative;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            background-color: #2e8b57;
+            /* Dark green */
+            width: 0%;
+            transition: width 0.3s;
+        }
+
+        /* Main Container */
+        .main-container {
+            display: flex;
+            flex-grow: 1;
+            background-color: #fff;
+            border: 1px solid #ccc;
+            overflow: hidden;
+            /* Internal scrolling */
+            position: relative;
+        }
+
+        /* Left Panel - Control & Answer */
+        .left-panel {
+            width: 200px;
+            background-color: #f9f9f9;
+            border-right: 5px solid #999;
+            /* The thick gray divider */
+            display: flex;
+            flex-direction: column;
+            padding: 15px;
+            flex-shrink: 0;
+            overflow-y: auto;
+        }
+
+        .answer-heading {
+            color: #4da64d;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .answer-subtext {
+            font-size: 0.8rem;
+            color: #666;
+            margin-bottom: 15px;
+        }
+
+        .radio-group {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .radio-option {
+            display: flex;
+            align-items: center;
+            font-size: 1rem;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .radio-option input {
+            margin-right: 10px;
+            transform: scale(1.3);
+            cursor: pointer;
+        }
+
+        .nav-buttons {
+            margin-top: auto;
+            display: flex;
+            gap: 10px;
+        }
+
+        .nav-btn {
+            flex: 1;
+            border: 1px solid #ccc;
+            background: #eee;
+            padding: 8px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            border-radius: 3px;
+            text-align: center;
+        }
+
+        .nav-btn:hover {
+            background: #ddd;
+        }
+
+        /* Right Panel - Question Content */
+        .right-panel {
+            flex-grow: 1;
+            padding: 30px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .question-box {
+            border: 1px solid #ccc;
+            padding: 20px;
+            margin-bottom: 20px;
+            background-color: #fff;
+            font-size: 1.1rem;
+            line-height: 1.5;
+        }
+
+        .question-options-text {
+            list-style: none;
+            padding: 0;
+            font-size: 1.05rem;
+        }
+
+        .question-options-text li {
+            margin-bottom: 15px;
+            display: flex;
+            line-height: 1.4;
+        }
+
+        .opt-label {
+            font-weight: bold;
+            margin-right: 10px;
+            min-width: 25px;
+        }
+
+        /* Feedback Section (Practice Mode) */
+        .feedback-area {
+            margin-top: 20px;
+            padding: 20px;
+            background-color: #f0fdf4;
+            border: 1px solid #bbf7d0;
+            display: none;
+        }
+
+        .correct-text {
+            color: green;
+            font-weight: bold;
+        }
+
+        .incorrect-text {
+            color: red;
+            font-weight: bold;
+        }
+
+        /* Bottom Status Bar */
+        .bottom-bar {
+            background-color: #dcdcdc;
+            /* Grayish bottom */
+            padding: 8px 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 1px solid #ccc;
+            border-top: none;
+            font-size: 0.9rem;
+        }
+
+        .finish-link {
+            text-decoration: underline;
+            color: blue;
+            cursor: pointer;
+            margin-right: 20px;
+            font-weight: bold;
+        }
+
+        .finish-link:hover {
+            text-decoration: none;
+        }
+
+        .q-counter {
+            background-color: black;
+            color: yellow;
+            padding: 4px 10px;
+            font-weight: bold;
+            border-radius: 4px;
+        }
+
+        /* Settings Button & Popup */
+        .settings-btn {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 40px;
+            height: 40px;
+            background-color: #333;
+            color: #fff;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 1.2rem;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
+            z-index: 1000;
+        }
+
+        .settings-popup {
+            position: fixed;
+            bottom: 70px;
+            right: 20px;
+            background: #fff;
+            border: 1px solid #ccc;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            display: none;
+            z-index: 1000;
+            width: 200px;
+        }
+
+        .settings-popup h4 {
+            margin: 0 0 10px 0;
+            color: #333;
+        }
+
+        .settings-option {
+            margin-bottom: 8px;
+            display: block;
+            cursor: pointer;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Settings UI -->
+    <div class="settings-btn" onclick="toggleSettings()">⚙️</div>
+    <div class="settings-popup" id="settings-popup">
+        <h4>Select Mode</h4>
+        <label class="settings-option">
+            <input type="radio" name="mode" value="practice" checked onchange="setMode('practice')"> Practice (Học)
+        </label>
+        <label class="settings-option">
+            <input type="radio" name="mode" value="exam" onchange="setMode('exam')"> Exam (Thi thử)
+        </label>
+    </div>
+
+    <div class="top-header">
+        <span id="header-text">There are X questions, and your progress of answering is</span>
+        <div class="progress-bar-container">
+            <div class="progress-bar-fill" id="progress-bar"></div>
+        </div>
+    </div>
+
+    <div class="main-container">
+        <!-- Left Sidebar -->
+        <div class="left-panel">
+            <div class="answer-heading">Answer</div>
+            <div class="answer-subtext">(Choose answered)</div>
+
+            <div class="radio-group" id="radio-group">
+                <!-- Checkboxes/Radios A-E generated here -->
+            </div>
+
+            <div class="nav-buttons">
+                <button class="nav-btn" onclick="prevQuestion()">&lt; Back</button>
+                <button class="nav-btn" onclick="nextQuestion()">Next &gt;</button>
+            </div>
+        </div>
+
+        <!-- Right Content -->
+        <div class="right-panel">
+            <div class="question-box" id="question-text">
+                <!-- Question Text -->
+            </div>
+            <ul class="question-options-text" id="options-text">
+                <!-- Full text of options A, B, C... -->
+            </ul>
+
+            <div class="feedback-area" id="feedback-area">
+                <!-- Explanation -->
+            </div>
+        </div>
+    </div>
+
+    <div class="bottom-bar">
+        <div class="submit-container">
+            <span class="finish-link" onclick="finishExam()">Finish the exam</span>
+        </div>
+        <div class="q-counter" id="q-counter">Q: 1</div>
+    </div>
+
+    <script>
+        // Data
+        const quizData = [
+            // Module 1
+            {
+                module: "Module 1",
+                question: "Which of the following is the most appropriate exploratory research question for this scenario?",
+                context: "You are reviewing the introduction to a research proposal on social media and adolescent mental health. The literature review section includes this paragraph: \"Several studies have shown links between social media use and mental health. For example, Smith (2019) found that high usage correlated with increased anxiety, while Lee and Park (2020) noted a connection to sleep disruption. Other researchers (Brown, 2018; Wu, 2017) have observed similar outcomes in teenagers. This shows that social media has many effects on mental health.\"",
+                options: [
+                    "Is social media harming young people?",
+                    "How do students aged 14-18 describe the influence of social media on their study habits and focus?",
+                    "How can schools stop students from using social media during study time?",
+                    "Why do students use TikTok so much?"
+                ],
+                correct: 1, // B
+                answerKey: "B",
+                explanation: "Nghiên cứu khám phá (Exploratory) nhằm tìm hiểu sâu về bản chất vấn đề, trải nghiệm và quan điểm. Câu B cụ thể hóa đối tượng (14-18 tuổi), chủ đề (study habits) và cách tiếp cận mở ('How do... describe'). Các câu khác quá chung chung (A), mang tính áp đặt giải pháp (C) hoặc không liên quan trọng tâm (D).",
+                tip: "Thấy từ khóa Exploratory (Khám phá) → Tìm câu hỏi bắt đầu bằng 'How do... describe/experience' (Họ mô tả/trải nghiệm thế nào)."
+            },
+            {
+                module: "Module 1",
+                question: "Which of the following research questions is too broad or unfocused for a student research project?",
+                options: [
+                    "How do students perceive the benefits and drawbacks of using study apps that include social media features?",
+                    "What is the psychological impact of all social media platforms on global education outcomes?",
+                    "What strategies do students report using to manage distractions while studying?",
+                    "How do high-achieving and low-achieving students describe their screen time routines during term-time?"
+                ],
+                correct: 1, // B
+                answerKey: "B",
+                explanation: "Một dự án của sinh viên cần có phạm vi (scope) hẹp và khả thi. Câu B quá rộng khi đòi hỏi nghiên cứu 'tất cả nền tảng' (all platforms) trên phạm vi 'toàn cầu' (global outcomes). Điều này là bất khả thi.",
+                tip: "Câu hỏi quá rộng (Too broad) thường chứa các từ bao quát: 'All social media' + 'Global' (Tất cả + Toàn cầu)."
+            },
+            {
+                question: "What is a key weakness in the question: 'Should students be banned from using TikTok during the school week?'",
+                options: [
+                    "It is not specific to educational settings",
+                    "It only applies to TikTok, not all social media",
+                    "It is opinion-based and prescriptive, rather than exploratory or research-focused",
+                    "It is a very popular topic"
+                ],
+                correct: 2, // C
+                answerKey: "C",
+                explanation: "Từ 'Should' (Nên hay không) thường biến câu hỏi thành một cuộc tranh luận đạo đức hoặc chính sách (prescriptive) dựa trên ý kiến chủ quan, thay vì một nghiên cứu khoa học dựa trên dữ liệu thực nghiệm (research-focused).",
+                tip: "Từ khóa 'Should' (Nên) → Mang tính chủ quan/áp đặt (Opinion-based / Prescriptive)."
+            },
+            {
+                question: "Which of the following are features of a good research question in the social sciences?",
+                options: [
+                    "It connects to real-world concerns or debates",
+                    "It is specific enough to be manageable",
+                    "It allows for systematic exploration of experiences, behaviours, or beliefs",
+                    "It can be answered in a yes/no format",
+                    "It is designed to prove a hypothesis"
+                ],
+                // Q4 Mod 1 - Multiple Choice
+                correctIndices: [0, 1, 2], // A, B, C
+                answerKey: "A, B, C",
+                explanation: "Một câu hỏi nghiên cứu tốt cần hội tụ 3 yếu tố: (1) Gắn với thực tế (Real-world), (2) Cụ thể và khả thi để thực hiện (Manageable), (3) Cho phép khám phá có hệ thống (Systematic exploration). Tránh câu hỏi Yes/No (quá đơn giản) hoặc cố tình chứng minh giả thuyết có sẵn (thiên kiến).",
+                tip: "Câu hỏi tốt (Good Question) = Real-world (Thực tế) + Specific (Cụ thể) + Systematic (Có hệ thống).",
+                isMultiple: true
+            },
+            {
+                question: "Which of the following best explains why the research question 'Do students who use Instagram study less because they are addicted?' is problematic from a social science research perspective?",
+                options: [
+                    "It narrows the focus too much by selecting only one social media platform",
+                    "It fails to define 'study less' in operational terms",
+                    "It conflates correlation with causation and introduces a value-laden term",
+                    "It lacks a proposed method for data collection"
+                ],
+                correct: 2, // C
+                answerKey: "C",
+                explanation: "1. Sai lầm nhân quả: Từ 'because' (bởi vì) giả định Instagram là nguyên nhân trực tiếp gây học kém (Causation), trong khi thực tế có thể chỉ là sự tương quan (Correlation). 2. Định kiến: Từ 'addicted' (nghiện) là từ ngữ mang tính phán xét chủ quan (Value-laden term), thiếu tính trung lập khoa học.",
+                tip: "Từ 'Because' → Lỗi ngộ nhận nhân quả (Causation error). Từ 'Addicted' → Từ ngữ mang định kiến (Value-laden term)."
+            },
+            // Module 2
+            {
+                question: "What is the main weakness in this literature review excerpt?",
+                context: "You are reviewing the introduction to a research proposal on social media and adolescent mental health. The literature review section includes this paragraph: \"Several studies have shown links between social media use and mental health. For example, Smith (2019) found that high usage correlated with increased anxiety, while Lee and Park (2020) noted a connection to sleep disruption. Other researchers (Brown, 2018; Wu, 2017) have observed similar outcomes in teenagers. This shows that social media has many effects on mental health.\"",
+                options: [
+                    "It uses outdated sources",
+                    "It summarises studies without analysing them",
+                    "It doesn’t cite enough articles",
+                    "It’s too focused on one topic"
+                ],
+                correct: 1, // B
+                answerKey: "B",
+                explanation: "Đoạn văn chỉ đơn thuần liệt kê: ông A nói này, ông B nói kia (Summarises). Nó thiếu sự phân tích, so sánh, đối chiếu xem các nghiên cứu này mâu thuẫn hay bổ sung cho nhau như thế nào (Analyzing).",
+                tip: "Chỉ liệt kê tên tác giả (Just listing names) → Chỉ là tóm tắt, thiếu phân tích (Summarises without analysing)."
+            },
+            {
+                question: "Which of the following would most improve this literature review?",
+                options: [
+                    "Replacing old studies with newer ones",
+                    "Adding more citations from different countries",
+                    "Identifying gaps in current findings and linking them to the proposed research question",
+                    "Including a personal opinion about social media use"
+                ],
+                correct: 2, // C
+                answerKey: "C",
+                explanation: "Mục đích tối thượng của Literature Review là tìm ra 'Khoảng trống tri thức' (Research Gaps) - những gì người đi trước chưa làm được. Từ khoảng trống đó, bạn mới biện minh được lý do tại sao nghiên cứu của BẠN lại cần thiết và kết nối nó với câu hỏi nghiên cứu.",
+                tip: "Để cải thiện bài Review → Tìm khoảng trống (Find Gaps) + Liên kết với câu hỏi nghiên cứu (Link to research question)."
+            },
+            {
+                question: "Which of the following best describes what this paragraph lacks?",
+                options: [
+                    "A comprehensive reference list",
+                    "A theoretical framework",
+                    "Synthesis and critical engagement",
+                    "A review of statistical methods"
+                ],
+                correct: 2, // C
+                answerKey: "C",
+                explanation: "Synthesis (Tổng hợp): Kết nối các ý tưởng rời rạc thành một luồng tư duy. Critical engagement (Tư duy phản biện): Đánh giá điểm mạnh/yếu của các nghiên cứu trước. Đoạn văn mẫu thiếu cả hai yếu tố này, chỉ đơn thuần liệt kê.",
+                tip: "Đoạn văn thiếu sự tổng hợp (Synthesis) và tư duy phản biện (Critical engagement)."
+            },
+            {
+                question: "Why is simply summarising previous studies not enough in a literature review?",
+                options: [
+                    "It can lead to plagiarism if not referenced",
+                    "It makes the writing too long",
+                    "It fails to show how your research contributes to the field",
+                    "It’s not allowed in academic writing"
+                ],
+                correct: 2, // C
+                answerKey: "C",
+                explanation: "Nếu chỉ tóm tắt, người đọc sẽ không thấy được 'Giá trị đóng góp' (Contribution) của bạn. Bạn phải review để chỉ ra chỗ đứng và sự cần thiết của nghiên cứu mình đang làm trong bức tranh tổng thể.",
+                tip: "Chỉ tóm tắt là chưa đủ vì → Không chỉ ra được sự đóng góp (Fails to show Contribution)."
+            },
+            {
+                question: "Imagine you are revising this paragraph. Which of the following would be the best sentence to add?",
+                options: [
+                    "\"More studies are needed in the future.\"",
+                    "\"These studies suggest a link, but few explore how specific platforms may affect adolescents differently.\"",
+                    "\"The studies use different sample sizes and ages.\"",
+                    "\"I think social media is probably bad for mental health.\""
+                ],
+                correct: 1, // B
+                answerKey: "B",
+                explanation: "Câu B xuất sắc vì nó chỉ ra một khoảng trống (Gap) cụ thể: Đã có nghiên cứu chung, NHƯNG (but) chưa có nghiên cứu sâu về 'từng nền tảng cụ thể' (specific platforms). Đây là tiền đề tuyệt vời để bắt đầu nghiên cứu mới.",
+                tip: "Tìm câu chứa từ 'But few explore...' (Nhưng ít người nghiên cứu về...) → Đây chính là cách chỉ ra khoảng trống nghiên cứu (Gap)."
+            },
+            // Module 3
+            {
+                question: "Which type of research approach best suits Jamal’s interest in exploring lived experiences?",
+                context: "Jamal is a postgraduate student in education. He wants to explore how first-generation university students experience the transition to academic life in their first year. Jamal has limited experience with statistical analysis but enjoys conducting interviews and discussion-based learning. He is passionate about giving voice to underrepresented groups in higher education and is working part-time while studying. His research needs to be completed in under six months.",
+                options: [
+                    "Quantitative",
+                    "Qualitative",
+                    "Mixed methods",
+                    "Experimental"
+                ],
+                correct: 1, // B
+                answerKey: "B",
+                explanation: "'Trải nghiệm sống' (Lived experiences) là thứ trừu tượng, liên quan đến cảm xúc và ý nghĩa cá nhân. Phương pháp Định tính (Qualitative) sinh ra là để nghiên cứu những điều này thông qua phỏng vấn.",
+                tip: "Từ khóa 'Lived experiences' (Trải nghiệm sống) → Chọn phương pháp Qualitative (Định tính)."
+            },
+            {
+                question: "Which philosophical worldview is most aligned with Jamal’s goal of empowering underrepresented students?",
+                options: [
+                    "Postpositivism",
+                    "Pragmatism",
+                    "Constructivism",
+                    "Transformative"
+                ],
+                correct: 3, // D
+                answerKey: "D",
+                explanation: "Thế giới quan Chuyển đổi (Transformative) tập trung vào công bằng xã hội, chính trị và mong muốn 'trao quyền' (empower) cho những nhóm người bị gạt ra bên lề xã hội (underrepresented groups).",
+                tip: "Thấy từ Empower (Trao quyền) hoặc Underrepresented (Nhóm yếu thế) → Chọn Transformative."
+            },
+            {
+                question: "Which qualitative research design is the most appropriate for studying how students experience the transition to university?",
+                options: [
+                    "Ethnography",
+                    "Phenomenology",
+                    "Case study",
+                    "Grounded theory"
+                ],
+                correct: 1, // B
+                answerKey: "B",
+                explanation: "Hiện tượng học (Phenomenology) là thiết kế nghiên cứu chuyên dùng để mô tả 'bản chất trải nghiệm' của một nhóm người về một hiện tượng cụ thể (ở đây là sự kiện chuyển tiếp vào đại học).",
+                tip: "Nghiên cứu về trải nghiệm một hiện tượng (Experience of a phenomenon) → Chọn Phenomenology (Hiện tượng học)."
+            },
+            {
+                question: "What type of data will Jamal most likely collect to answer his research question?",
+                options: [
+                    "Quantitative survey responses measuring student satisfaction on a rating scale",
+                    "Narrative accounts from participants describing their personal experiences",
+                    "Institutional data on student retention and graduation rates",
+                    "Behavioral observations of student study habits in the library"
+                ],
+                correct: 1, // B
+                answerKey: "B",
+                explanation: "Vì chọn phương pháp Định tính (Qualitative) và Hiện tượng học (Phenomenology), dữ liệu thu được sẽ là các câu chuyện kể, lời tường thuật (Narrative accounts) từ chính người tham gia để mô tả trải nghiệm cá nhân của họ.",
+                tip: "Dữ liệu định tính (Qualitative data) → Là các câu chuyện kể/trải nghiệm cá nhân (Narrative accounts / Personal experiences)."
+            },
+            {
+                question: "Which combination of strategies would best support Jamal in managing his time effectively while completing a small-scale qualitative study?",
+                options: [
+                    "Begin collecting data immediately to maximize time for analysis later.",
+                    "Create a detailed schedule that includes deadlines for each stage, but allows flexibility for unexpected delays.",
+                    "Focus primarily on data collection and leave analysis and writing until all data are gathered.",
+                    "Set a loose overall deadline and adjust tasks as the project progresses."
+                ],
+                correct: 1, // B
+                answerKey: "B",
+                explanation: "Quản lý thời gian nghiên cứu hiệu quả cần sự cân bằng: Cần có kế hoạch chi tiết với hạn chót (Detailed schedule + deadlines) để giữ tiến độ, nhưng cũng cần sự linh hoạt (Flexibility) để ứng phó với các rủi ro phát sinh.",
+                tip: "Quản lý thời gian hiệu quả cần 2 yếu tố: Lịch trình chi tiết (Detailed schedule) + Sự linh hoạt (Flexibility)."
+            }
+        ];
+
+        // App State
+        let currentIndex = 0;
+        let userAnswers = {}; // { index: optionIndex (int) OR [indices] (array) }
+        let currentMode = 'practice'; // 'practice' or 'exam'
+        let shuffledOptionsMap = []; // Stores the shuffled indices for each question
+
+        const ALPHABET = ["A", "B", "C", "D", "E"];
+
+        function init() {
+            shuffleAllQuestions();
+            updateHeader();
+            renderQuestion(currentIndex);
+        }
+
+        function shuffleAllQuestions() {
+            shuffledOptionsMap = quizData.map(q => {
+                // Create an array of indices [0, 1, 2, 3...]
+                let indices = q.options.map((_, i) => i);
+                // Shuffle them
+                for (let i = indices.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [indices[i], indices[j]] = [indices[j], indices[i]];
+                }
+                return indices; // e.g. [2, 0, 3, 1] meaning Visual slot 0 takes Original Option 2
+            });
+        }
+
+        function updateHeader() {
+            // text
+            document.getElementById('header-text').textContent = `There are ${quizData.length} questions, and your progress of answering is`;
+            // bar
+            const answered = Object.keys(userAnswers).length;
+            const pct = (answered / quizData.length) * 100;
+            document.getElementById('progress-bar').style.width = `${pct}%`;
+        }
+
+        function toggleSettings() {
+            const popup = document.getElementById('settings-popup');
+            popup.style.display = popup.style.display === 'block' ? 'none' : 'block';
+        }
+
+        function renderQuestion(index) {
+            const data = quizData[index];
+            const shuffledIndices = shuffledOptionsMap[index];
+
+            // 1. Right Panel Content
+            const qBox = document.getElementById('question-text');
+            let qContent = "";
+            if (data.context) {
+                qContent += `<p style="font-style:italic; margin-bottom:15px; color:#555; background:#f5f5f5; padding:10px; border-radius:4px;">${data.context}</p>`;
+            }
+            qContent += `<strong>${data.question}</strong>`;
+            qBox.innerHTML = qContent;
+
+            const optList = document.getElementById('options-text');
+            optList.innerHTML = '';
+
+            // Render options in shuffled order
+            shuffledIndices.forEach((originalIndex, visualIndex) => {
+                const optText = data.options[originalIndex];
+                const li = document.createElement('li');
+                li.innerHTML = `<span class="opt-label">${ALPHABET[visualIndex]}.</span> <span>${optText}</span>`;
+                optList.appendChild(li);
+            });
+
+            // Feedback (Practice Mode)
+            const fbArea = document.getElementById('feedback-area');
+            fbArea.style.display = 'none';
+            if (currentMode === 'practice' && userAnswers[index] !== undefined) {
+                showFeedback(index);
+            }
+
+            // 2. Left Panel Inputs
+            const radioGroup = document.getElementById('radio-group');
+            radioGroup.innerHTML = '';
+            const isMulti = data.isMultiple === true;
+            const inputType = isMulti ? 'checkbox' : 'radio';
+
+            shuffledIndices.forEach((originalIndex, visualIndex) => {
+                const div = document.createElement('div');
+                div.className = 'radio-option';
+
+                const input = document.createElement('input');
+                input.type = inputType;
+                input.name = 'q_option';
+                input.id = `opt-${visualIndex}`;
+
+                // Check state
+                // userAnswers stores ORIGINAL indices
+                if (userAnswers[index] !== undefined) {
+                    if (isMulti) {
+                        if (Array.isArray(userAnswers[index]) && userAnswers[index].includes(originalIndex)) {
+                            input.checked = true;
+                        }
+                    } else {
+                        if (userAnswers[index] === originalIndex) input.checked = true;
+                    }
+                }
+
+                input.onclick = (e) => handleAnswer(index, originalIndex, isMulti, e.target.checked);
+
+                const label = document.createElement('label');
+                label.htmlFor = `opt-${visualIndex}`;
+                label.textContent = ALPHABET[visualIndex]; // Always A, B, C, D visually
+
+                div.appendChild(input);
+                div.appendChild(label);
+                radioGroup.appendChild(div);
+            });
+
+            // Update Subtext
+            document.querySelector('.answer-subtext').textContent = isMulti ? "(Choose all that apply)" : "(Choose 1 answer)";
+
+            // Q Counter
+            document.getElementById('q-counter').textContent = `Q: ${index + 1}`;
+        }
+
+        function handleAnswer(qIndex, originalOptIndex, isMulti, isChecked) {
+            if (isMulti) {
+                if (!userAnswers[qIndex] || !Array.isArray(userAnswers[qIndex])) {
+                    userAnswers[qIndex] = [];
+                }
+
+                if (isChecked) {
+                    if (!userAnswers[qIndex].includes(originalOptIndex)) {
+                        userAnswers[qIndex].push(originalOptIndex);
+                    }
+                } else {
+                    userAnswers[qIndex] = userAnswers[qIndex].filter(x => x !== originalOptIndex);
+                }
+            } else {
+                userAnswers[qIndex] = originalOptIndex;
+            }
+
+            updateHeader();
+
+            if (currentMode === 'practice') {
+                showFeedback(qIndex);
+            }
+        }
+
+        function showFeedback(index) {
+            const data = quizData[index];
+            const fbArea = document.getElementById('feedback-area');
+            const userAns = userAnswers[index];
+
+            let isCorrect = false;
+
+            if (data.isMultiple) {
+                const correctSet = new Set(data.correctIndices);
+                const userSet = new Set(userAns || []);
+
+                if (correctSet.size === userSet.size && [...correctSet].every(x => userSet.has(x))) {
+                    isCorrect = true;
+                }
+            } else {
+                if (userAns === data.correct) isCorrect = true;
+            }
+
+            let html = `<div>${isCorrect ? '<span class="correct-text">Correct!</span>' : '<span class="incorrect-text">Incorrect</span>'}</div>`;
+
+            html += `<div style="margin-top:10px;"><strong>Explanation:</strong> ${data.explanation}</div>`;
+            if (data.tip) {
+                html += `<div style="margin-top:5px; font-style:italic; color:#0056b3;">Tip: ${data.tip}</div>`;
+            }
+
+            fbArea.innerHTML = html;
+            fbArea.style.display = 'block';
+        }
+
+        function nextQuestion() {
+            if (currentIndex < quizData.length - 1) {
+                currentIndex++;
+                renderQuestion(currentIndex);
+            }
+        }
+
+        function prevQuestion() {
+            if (currentIndex > 0) {
+                currentIndex--;
+                renderQuestion(currentIndex);
+            }
+        }
+
+        function finishExam() {
+            let score = 0;
+            quizData.forEach((q, i) => {
+                const ans = userAnswers[i];
+                if (ans !== undefined) {
+                    if (q.isMultiple) {
+                        const correctSet = new Set(q.correctIndices);
+                        const userSet = new Set(ans || []);
+                        if (correctSet.size === userSet.size && [...correctSet].every(x => userSet.has(x))) {
+                            score++;
+                        }
+                    } else {
+                        if (ans === q.correct) score++;
+                    }
+                }
+            });
+            alert(`You finished the exam!\nScore: ${score}/${quizData.length}`);
+        }
+
+        function setMode(mode) {
+            currentMode = mode;
+            currentIndex = 0;
+            userAnswers = {};
+            shuffleAllQuestions(); // Reshuffle on restart/mode change
+            updateHeader();
+            renderQuestion(0);
+            // Auto click/close popup
+            toggleSettings();
+        }
+
+        // Start
+        init();
+
+    </script>
+
+</body>
+
+</html>
